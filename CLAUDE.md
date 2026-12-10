@@ -9,10 +9,16 @@ Target grafis: realistis maksimal (Lumen, Nanite, Path Tracing untuk foto/showro
 
 ## Aturan kerja (WAJIB)
 1. **Semua logika ditulis di C++.** Blueprint hanya turunan tipis class C++ untuk set mesh/material/suara.
-2. **Jangan pernah membuat, mengedit, atau menghapus file `.uasset` / `.umap`.** Itu biner; dikerjakan manusia di Editor.
-   Kalau butuh aset/Blueprint baru, tulis instruksi langkah demi langkah untuk saya di bagian akhir jawaban.
-   **Pengecualian:** boleh menulis script Python Editor di `Scripts/Editor/` yang membuat/mengubah aset,
-   asalkan script itu dijalankan manual oleh manusia (Tools → Execute Python Script) dan aman dijalankan ulang.
+2. **Jangan pernah mengedit file `.uasset` / `.umap` secara langsung** (menulis/menimpa/menghapus file biner lewat
+   file tool, shell, atau git). Aset hanya boleh dibuat/diubah **lewat Unreal Editor**, dengan salah satu cara:
+   - **Unreal Engine MCP** (plugin Unreal Engine Skills) saat Editor sedang terbuka — boleh membuat/mengubah
+     Blueprint, komponen, actor di map, material, dll. Setelah selesai, simpan aset lewat Editor dan sebutkan
+     di jawaban aset apa saja yang dibuat/diubah.
+   - **Script Python Editor** di `Scripts/Editor/`, dijalankan dari Editor (Tools → Execute Python Script) dan
+     aman dijalankan ulang.
+   - Kalau keduanya tidak tersedia (mis. sesi cloud tanpa Editor), tulis instruksi langkah demi langkah untuk
+     saya di bagian akhir jawaban.
+   Tetap berlaku: logika di C++ (aturan 1); Blueprint hanya turunan tipis. Jangan menghapus aset tanpa izin saya.
 3. **Data part modif = DataTable dari CSV/JSON** di `Content/Data/Source/`. Tambah part baru dengan mengedit CSV, bukan hardcode.
 4. Setiap selesai mengubah C++: **compile** (perintah di bawah). Kalau error, baca log, perbaiki, compile ulang sampai bersih.
 5. Expose ke Editor seperlunya: `UPROPERTY(EditDefaultsOnly/EditAnywhere, BlueprintReadOnly, Category="...")`, `UFUNCTION(BlueprintCallable)`.
@@ -39,7 +45,7 @@ Source/NusaModif/
   Customization/   UNMCustomizationComponent, part, cat, data struct
   Garage/          ANMGarage, kamera showroom, logika belanja part
   UI/              base class widget (UUserWidget) — layout dikerjakan di Editor
-Scripts/Editor/    script Python Editor (dijalankan manual oleh manusia)
+Scripts/Editor/    script Python Editor (dijalankan dari dalam Editor)
 Content/
   Data/Source/     CSV/JSON sumber DataTable (BOLEH diedit Claude)
   Data/            DataTable .uasset hasil import (JANGAN diedit Claude)
