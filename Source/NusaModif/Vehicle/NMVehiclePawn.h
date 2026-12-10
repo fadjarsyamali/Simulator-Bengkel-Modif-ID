@@ -46,6 +46,7 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 	virtual void NotifyControllerChanged() override;
+	virtual void BeginPlay() override;
 
 	UFUNCTION(BlueprintPure, Category = "Vehicle")
 	FNMVehicleStats GetCurrentStats() const;
@@ -82,6 +83,9 @@ protected:
 	float LookRecenterSpeed = 3.f;
 
 	// --- Input ---
+	// Any of these left empty is created at runtime with default keys (see EnsureDefaultInput).
+	// Assign assets only when you need editor-tuned mappings (e.g. rebinding menu).
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UInputMappingContext> DefaultMappingContext;
 
@@ -107,6 +111,12 @@ protected:
 	TObjectPtr<UInputAction> ResetVehicleAction;
 
 private:
+	/** Creates missing input actions and, if no mapping context is assigned, a default keyboard/gamepad context. */
+	void EnsureDefaultInput();
+
+	/** Logs and shows an on-screen warning for wheel bones missing from the body mesh. */
+	void ValidateWheelBones() const;
+
 	void OnThrottle(const FInputActionValue& Value);
 	void OnThrottleReleased(const FInputActionValue& Value);
 	void OnBrake(const FInputActionValue& Value);
@@ -122,6 +132,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UChaosWheeledVehicleMovementComponent> ChaosMovement;
 
+	bool bDefaultInputCreated = false;
 	bool bFrontCameraActive = false;
 	bool bLookedThisFrame = false;
 };

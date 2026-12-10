@@ -8,7 +8,13 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "InputAction.h"
+#include "InputMappingContext.h"
+#include "InputModifiers.h"
+#include "InputCoreTypes.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/Engine.h"
+#include "NusaModif.h"
 #include "GameFramework/PlayerController.h"
 
 namespace NMVehicleDefaults
@@ -99,9 +105,103 @@ ANMVehiclePawn::ANMVehiclePawn()
 	ChaosMovement->SteeringSetup.SteeringType = ESteeringType::Ackermann;
 }
 
+void ANMVehiclePawn::BeginPlay()
+{
+	Super::BeginPlay();
+	ValidateWheelBones();
+}
+
+void ANMVehiclePawn::ValidateWheelBones() const
+{
+	const USkeletalMeshComponent* Body = GetMesh();
+	if (!Body->GetSkeletalMeshAsset())
+	{
+		UE_LOG(LogNusaModif, Warning, TEXT("%s has no body mesh assigned."), *GetName());
+		return;
+	}
+
+	for (const FChaosWheelSetup& Setup : ChaosMovement->WheelSetups)
+	{
+		if (Body->GetBoneIndex(Setup.BoneName) == INDEX_NONE)
+		{
+			const FString Msg = FString::Printf(TEXT("%s: wheel bone '%s' not found on mesh %s. Fix Wheel Setups in the Blueprint."),
+				*GetName(), *Setup.BoneName.ToString(), *Body->GetSkeletalMeshAsset()->GetName());
+			UE_LOG(LogNusaModif, Error, TEXT("%s"), *Msg);
+			if (GEngine)
+			{
+				GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, Msg);
+			}
+		}
+	}
+}
+
+void ANMVehiclePawn::EnsureDefaultInput()
+{
+	if (bDefaultInputCreated)
+	{
+		return;
+	}
+	bDefaultInputCreated = true;
+
+	auto MakeAction = [this](TObjectPtr<UInputAction>& Slot, const TCHAR* Name, EInputActionValueType Type)
+	{
+		if (!Slot)
+		{
+			Slot = NewObject<UInputAction>(this, FName(Name));
+			Slot->ValueType = Type;
+		}
+	};
+
+	MakeAction(ThrottleAction, TEXT("IA_Throttle"), EInputActionValueType::Axis1D);
+	MakeAction(BrakeAction, TEXT("IA_Brake"), EInputActionValueType::Axis1D);
+	MakeAction(SteeringAction, TEXT("IA_Steering"), EInputActionValueType::Axis1D);
+	MakeAction(LookAroundAction, TEXT("IA_LookAround"), EInputActionValueType::Axis1D);
+	MakeAction(HandbrakeAction, TEXT("IA_Handbrake"), EInputActionValueType::Boolean);
+	MakeAction(ToggleCameraAction, TEXT("IA_ToggleCamera"), EInputActionValueType::Boolean);
+	MakeAction(ResetVehicleAction, TEXT("IA_Reset"), EInputActionValueType::Boolean);
+
+	if (DefaultMappingContext)
+	{
+		return; // Editor-authored mappings win.
+	}
+
+	UInputMappingContext* Imc = NewObject<UInputMappingContext>(this, TEXT("IMC_VehicleDefault"));
+
+	Imc->MapKey(ThrottleAction, EKeys::W);
+	Imc->MapKey(ThrottleAction, EKeys::Up);
+	Imc->MapKey(ThrottleAction, EKeys::Gamepad_RightTriggerAxis);
+
+	Imc->MapKey(BrakeAction, EKeys::S);
+	Imc->MapKey(BrakeAction, EKeys::Down);
+	Imc->MapKey(BrakeAction, EKeys::Gamepad_LeftTriggerAxis);
+
+	Imc->MapKey(SteeringAction, EKeys::D);
+	Imc->MapKey(SteeringAction, EKeys::Right);
+	Imc->MapKey(SteeringAction, EKeys::A).Modifiers.Add(NewObject<UInputModifierNegate>(Imc));
+	Imc->MapKey(SteeringAction, EKeys::Left).Modifiers.Add(NewObject<UInputModifierNegate>(Imc));
+	Imc->MapKey(SteeringAction, EKeys::Gamepad_LeftX);
+
+	Imc->MapKey(LookAroundAction, EKeys::MouseX);
+	UInputModifierScalar* StickLookSpeed = NewObject<UInputModifierScalar>(Imc);
+	StickLookSpeed->Scalar = FVector(3.f);
+	Imc->MapKey(LookAroundAction, EKeys::Gamepad_RightX).Modifiers.Add(StickLookSpeed);
+
+	Imc->MapKey(HandbrakeAction, EKeys::SpaceBar);
+	Imc->MapKey(HandbrakeAction, EKeys::Gamepad_FaceButton_Right);
+
+	Imc->MapKey(ToggleCameraAction, EKeys::C);
+	Imc->MapKey(ToggleCameraAction, EKeys::Gamepad_FaceButton_Top);
+
+	Imc->MapKey(ResetVehicleAction, EKeys::R);
+	Imc->MapKey(ResetVehicleAction, EKeys::Gamepad_Special_Left);
+
+	DefaultMappingContext = Imc;
+}
+
 void ANMVehiclePawn::NotifyControllerChanged()
 {
 	Super::NotifyControllerChanged();
+	EnsureDefaultInput();
 
 	if (const APlayerController* PC = Cast<APlayerController>(Controller))
 	{
@@ -125,6 +225,8 @@ void ANMVehiclePawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 	{
 		return;
 	}
+
+	EnsureDefaultInput();
 
 	auto Bind = [Input, this](UInputAction* Action, ETriggerEvent Event, void (ANMVehiclePawn::*Handler)(const FInputActionValue&))
 	{
