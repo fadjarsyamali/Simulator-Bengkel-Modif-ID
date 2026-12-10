@@ -1,0 +1,3 @@
+---,DisplayName,Price,BodyMesh,MassKg,MaxTorqueNm,MaxRPM,ForwardGearRatios,FinalDriveRatio,DragCoefficient
+avz_g2,"Avz G2",180000000,"/Game/Vehicles/Avz/SK_Avz_G2.SK_Avz_G2",1065,141,6000,"(3.769,2.045,1.376,1.000,0.838)",4.3,0.36
+kjg_kapsul,"Kjg Kapsul",95000000,"/Game/Vehicles/Kjg/SK_Kjg_Kapsul.SK_Kjg_Kapsul",1350,162,5600,"(3.566,2.056,1.384,1.000,0.850)",4.3,0.42

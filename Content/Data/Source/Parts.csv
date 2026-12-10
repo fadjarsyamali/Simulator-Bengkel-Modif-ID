@@ -1,0 +1,4 @@
+---,DisplayName,Slot,CompatibleVehicles,Price,Mesh,AttachSocket,TorqueMultiplier,MassDeltaKg,GripMultiplier,DragDelta,WheelRadiusCm,WheelWidthCm
+wheel_rpf1_15,"Velg RPF-ish 15""",Wheels,"()",4500000,"/Game/Parts/Wheels/SM_Wheel_RPF_15.SM_Wheel_RPF_15",,1.0,-6,1.0,0,19.05,17.8
+bumper_avz_sport,"Bumper Depan Sport",FrontBumper,"(avz_g2)",2500000,"/Game/Parts/Avz/SM_Bumper_Sport.SM_Bumper_Sport",socket_front_bumper,1.0,1.5,1.0,-0.01,0,0
+exhaust_free_flow,"Knalpot Free Flow",Exhaust,"()",1800000,"/Game/Parts/Exhaust/SM_Exhaust_FF.SM_Exhaust_FF",socket_exhaust,1.05,-3,1.0,0,0,0
