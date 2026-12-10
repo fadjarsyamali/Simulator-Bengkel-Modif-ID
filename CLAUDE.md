@@ -21,12 +21,12 @@ Target grafis: realistis maksimal (Lumen, Nanite, Path Tracing untuk foto/showro
 Editor harus TERTUTUP, atau pakai Live Coding (Ctrl+Alt+F11) kalau Editor terbuka dan perubahan hanya di .cpp.
 
 ```bat
-"C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" NusaModifEditor Win64 Development -Project="%CD%\NusaModif.uproject" -WaitMutex -NoHotReloadFromIDE
+"C:\Epic Games\UE_5.8\UE_5.8\Engine\Build\BatchFiles\Build.bat" NusaModifEditor Win64 Development -Project="%CD%\NusaModif.uproject" -WaitMutex -NoHotReloadFromIDE
 ```
 
 Generate project files (setelah menambah/menghapus file .h/.cpp):
 ```bat
-"C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" -projectfiles -project="%CD%\NusaModif.uproject" -game -engine
+"C:\Epic Games\UE_5.8\UE_5.8\Engine\Build\BatchFiles\Build.bat" -projectfiles -project="%CD%\NusaModif.uproject" -game -engine
 ```
 
 ## Struktur folder
